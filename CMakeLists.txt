@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.22)
+project(StarFuel LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+include(FetchContent)
+FetchContent_Declare(
+    raylib
+    URL https://github.com/raysan5/raylib/archive/refs/tags/6.2.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+)
+FetchContent_MakeAvailable(raylib)
+
+add_executable(StarFuel src/main.cpp)
+target_link_libraries(StarFuel PRIVATE raylib)
+
+if (MSVC)
+    target_compile_options(StarFuel PRIVATE /utf-8)
+endif()
