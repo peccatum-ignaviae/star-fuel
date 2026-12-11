@@ -12,6 +12,9 @@ struct Ship
     float halfSize;
 };
 
+const int STATE_PLAYING = 0;
+const int STATE_GAME_OVER = 1;
+
 const int MAX_BULLETS = 32;
 const int MAX_FUEL = 100;
 const int SHOT_COST = 5;
@@ -37,15 +40,19 @@ struct Asteroid
     bool active;
 };
 
-void updateShip(Ship* ship, float dt)
+void updateShip(Ship *ship, float dt)
 {
     float dx = 0.0f;
     float dy = 0.0f;
 
-    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))  dx = dx - 1.0f;
-    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) dx = dx + 1.0f;
-    if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))    dy = dy - 1.0f;
-    if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))  dy = dy + 1.0f;
+    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
+        dx = dx - 1.0f;
+    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
+        dx = dx + 1.0f;
+    if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
+        dy = dy - 1.0f;
+    if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
+        dy = dy + 1.0f;
 
     ship->x = ship->x + dx * ship->speed * dt;
     ship->y = ship->y + dy * ship->speed * dt;
@@ -55,21 +62,25 @@ void updateShip(Ship* ship, float dt)
     float minY = ship->halfSize;
     float maxY = (float)SCREEN_HEIGHT - ship->halfSize;
 
-    if (ship->x < minX) ship->x = minX;
-    if (ship->x > maxX) ship->x = maxX;
-    if (ship->y < minY) ship->y = minY;
-    if (ship->y > maxY) ship->y = maxY;
+    if (ship->x < minX)
+        ship->x = minX;
+    if (ship->x > maxX)
+        ship->x = maxX;
+    if (ship->y < minY)
+        ship->y = minY;
+    if (ship->y > maxY)
+        ship->y = maxY;
 }
 
-void drawShip(Ship* ship)
+void drawShip(Ship *ship)
 {
-    Vector2 nose  = { ship->x, ship->y - ship->halfSize };
-    Vector2 left  = { ship->x - ship->halfSize, ship->y + ship->halfSize };
-    Vector2 right = { ship->x + ship->halfSize, ship->y + ship->halfSize };
+    Vector2 nose = {ship->x, ship->y - ship->halfSize};
+    Vector2 left = {ship->x - ship->halfSize, ship->y + ship->halfSize};
+    Vector2 right = {ship->x + ship->halfSize, ship->y + ship->halfSize};
     DrawTriangle(nose, left, right, SKYBLUE);
 }
 
-void fireBullet(Bullet* bullets, int count, Ship* ship)
+void fireBullet(Bullet *bullets, int count, Ship *ship)
 {
     for (int i = 0; i < count; i++)
     {
@@ -84,7 +95,7 @@ void fireBullet(Bullet* bullets, int count, Ship* ship)
     }
 }
 
-void updateBullets(Bullet* bullets, int count, float dt)
+void updateBullets(Bullet *bullets, int count, float dt)
 {
     for (int i = 0; i < count; i++)
     {
@@ -99,7 +110,7 @@ void updateBullets(Bullet* bullets, int count, float dt)
     }
 }
 
-void drawBullets(Bullet* bullets, int count)
+void drawBullets(Bullet *bullets, int count)
 {
     for (int i = 0; i < count; i++)
     {
@@ -110,7 +121,7 @@ void drawBullets(Bullet* bullets, int count)
     }
 }
 
-void spawnAsteroid(Asteroid* asteroids, int count)
+void spawnAsteroid(Asteroid *asteroids, int count)
 {
     for (int i = 0; i < count; i++)
     {
@@ -126,7 +137,7 @@ void spawnAsteroid(Asteroid* asteroids, int count)
     }
 }
 
-void updateAsteroids(Asteroid* asteroids, int count, float dt)
+void updateAsteroids(Asteroid *asteroids, int count, float dt)
 {
     for (int i = 0; i < count; i++)
     {
@@ -141,7 +152,7 @@ void updateAsteroids(Asteroid* asteroids, int count, float dt)
     }
 }
 
-void drawAsteroids(Asteroid* asteroids, int count)
+void drawAsteroids(Asteroid *asteroids, int count)
 {
     for (int i = 0; i < count; i++)
     {
@@ -160,15 +171,17 @@ bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2)
     return dx * dx + dy * dy < r * r;
 }
 
-int handleBulletHits(Bullet* bullets, int bulletCount, Asteroid* asteroids, int asteroidCount)
+int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount)
 {
     int destroyed = 0;
     for (int b = 0; b < bulletCount; b++)
     {
-        if (!bullets[b].active) continue;
+        if (!bullets[b].active)
+            continue;
         for (int a = 0; a < asteroidCount; a++)
         {
-            if (!asteroids[a].active) continue;
+            if (!asteroids[a].active)
+                continue;
             if (circlesOverlap(bullets[b].x, bullets[b].y, 4.0f,
                                asteroids[a].x, asteroids[a].y, asteroids[a].radius))
             {
@@ -182,7 +195,7 @@ int handleBulletHits(Bullet* bullets, int bulletCount, Asteroid* asteroids, int 
     return destroyed;
 }
 
-bool shipHitAsteroid(Ship* ship, Asteroid* asteroids, int count)
+bool shipHitAsteroid(Ship *ship, Asteroid *asteroids, int count)
 {
     for (int i = 0; i < count; i++)
     {
@@ -196,56 +209,98 @@ bool shipHitAsteroid(Ship* ship, Asteroid* asteroids, int count)
     return false;
 }
 
+int countActiveBullets(Bullet *bullets, int count)
+{
+    int active = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (bullets[i].active)
+            active++;
+    }
+    return active;
+}
+
+void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
+               int *fuel, int *destroyedTotal, float *spawnTimer)
+{
+    ship->x = (float)SCREEN_WIDTH / 2.0f;
+    ship->y = (float)SCREEN_HEIGHT - 60.0f;
+    ship->speed = 300.0f;
+    ship->halfSize = 20.0f;
+
+    for (int i = 0; i < MAX_BULLETS; i++)
+    {
+        bullets[i].active = false;
+    }
+    for (int i = 0; i < MAX_ASTEROIDS; i++)
+    {
+        asteroids[i].active = false;
+    }
+
+    *fuel = MAX_FUEL;
+    *destroyedTotal = 0;
+    *spawnTimer = 0.0f;
+}
+
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);
 
     Ship ship;
-    ship.x = (float)SCREEN_WIDTH / 2.0f;
-    ship.y = (float)SCREEN_HEIGHT - 60.0f;
-    ship.speed = 300.0f;
-    ship.halfSize = 20.0f;
-
     Bullet bullets[MAX_BULLETS];
-    for (int i = 0; i < MAX_BULLETS; i++)
-    {
-        bullets[i].active = false;
-    }
-
     Asteroid asteroids[MAX_ASTEROIDS];
-    for (int i = 0; i < MAX_ASTEROIDS; i++)
-    {
-        asteroids[i].active = false;
-    }
-    
-    float spawnTimer = 0.0f;
-    int destroyedTotal = 0;
-    int fuel = MAX_FUEL;
+    int fuel;
+    int destroyedTotal;
+    float spawnTimer;
+    resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+
+    int state = STATE_PLAYING;
 
     while (!WindowShouldClose())
     {
-        updateShip(&ship, DT);
-        if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
+        switch (state)
         {
-            fireBullet(bullets, MAX_BULLETS, &ship);
-            fuel = fuel - SHOT_COST;
-        }
-        updateBullets(bullets, MAX_BULLETS, DT);
-
-        spawnTimer = spawnTimer + DT;
-        if (spawnTimer >= SPAWN_INTERVAL)
+        case STATE_PLAYING:
         {
-            spawnTimer = 0.0f;
-            spawnAsteroid(asteroids, MAX_ASTEROIDS);
-        }
-        updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
+            updateShip(&ship, DT);
+            if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
+            {
+                fireBullet(bullets, MAX_BULLETS, &ship);
+                fuel = fuel - SHOT_COST;
+            }
+            updateBullets(bullets, MAX_BULLETS, DT);
 
-        int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
-        destroyedTotal = destroyedTotal + destroyedNow;
-        fuel = fuel + destroyedNow * FUEL_PER_KILL;
-        if (fuel > MAX_FUEL) fuel = MAX_FUEL;
-        bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
+            spawnTimer = spawnTimer + DT;
+            if (spawnTimer >= SPAWN_INTERVAL)
+            {
+                spawnTimer = 0.0f;
+                spawnAsteroid(asteroids, MAX_ASTEROIDS);
+            }
+            updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
+
+            int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
+            destroyedTotal = destroyedTotal + destroyedNow;
+            fuel = fuel + destroyedNow * FUEL_PER_KILL;
+            if (fuel > MAX_FUEL)
+                fuel = MAX_FUEL;
+
+            bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
+            bool outOfFuel = fuel < SHOT_COST && countActiveBullets(bullets, MAX_BULLETS) == 0;
+            if (shipHit || outOfFuel)
+            {
+                state = STATE_GAME_OVER;
+            }
+            break;
+        }
+        case STATE_GAME_OVER:
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+                state = STATE_PLAYING;
+            }
+            break;
+        }
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -253,11 +308,12 @@ int main()
         drawBullets(bullets, MAX_BULLETS);
         drawShip(&ship);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
-        DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
         DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
-        if (shipHit)
+        DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
+        if (state == STATE_GAME_OVER)
         {
-            DrawText("HIT!", SCREEN_WIDTH / 2 - 40, SCREEN_HEIGHT / 2, 40, RED);
+            DrawText("GAME OVER", SCREEN_WIDTH / 2 - 150, SCREEN_HEIGHT / 2 - 40, 50, RED);
+            DrawText("Press ENTER to restart", SCREEN_WIDTH / 2 - 130, SCREEN_HEIGHT / 2 + 20, 20, RAYWHITE);
         }
         DrawFPS(SCREEN_WIDTH - 90, 10);
         EndDrawing();
