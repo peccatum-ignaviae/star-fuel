@@ -12,6 +12,16 @@ struct Ship
     float halfSize;
 };
 
+const int MAX_BULLETS = 32;
+
+struct Bullet
+{
+    float x;
+    float y;
+    float speed;
+    bool active;
+};
+
 void updateShip(Ship* ship, float dt)
 {
     float dx = 0.0f;
@@ -44,6 +54,47 @@ void drawShip(Ship* ship)
     DrawTriangle(nose, left, right, SKYBLUE);
 }
 
+void fireBullet(Bullet* bullets, int count, Ship* ship)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (!bullets[i].active)
+        {
+            bullets[i].x = ship->x;
+            bullets[i].y = ship->y - ship->halfSize;
+            bullets[i].speed = 600.0f;
+            bullets[i].active = true;
+            return;
+        }
+    }
+}
+
+void updateBullets(Bullet* bullets, int count, float dt)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (bullets[i].active)
+        {
+            bullets[i].y = bullets[i].y - bullets[i].speed * dt;
+            if (bullets[i].y < 0.0f)
+            {
+                bullets[i].active = false;
+            }
+        }
+    }
+}
+
+void drawBullets(Bullet* bullets, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (bullets[i].active)
+        {
+            DrawRectangle((int)bullets[i].x - 2, (int)bullets[i].y - 8, 4, 16, YELLOW);
+        }
+    }
+}
+
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
@@ -55,12 +106,24 @@ int main()
     ship.speed = 300.0f;
     ship.halfSize = 20.0f;
 
+    Bullet bullets[MAX_BULLETS];
+    for (int i = 0; i < MAX_BULLETS; i++)
+    {
+        bullets[i].active = false;
+    }
+
     while (!WindowShouldClose())
     {
         updateShip(&ship, DT);
+        if (IsKeyPressed(KEY_SPACE))
+        {
+            fireBullet(bullets, MAX_BULLETS, &ship);
+        }
+        updateBullets(bullets, MAX_BULLETS, DT);
 
         BeginDrawing();
         ClearBackground(BLACK);
+        drawBullets(bullets, MAX_BULLETS);
         drawShip(&ship);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
         DrawFPS(SCREEN_WIDTH - 90, 10);
