@@ -22,6 +22,18 @@ struct Bullet
     bool active;
 };
 
+const int MAX_ASTEROIDS = 20;
+const float SPAWN_INTERVAL = 1.0f;
+
+struct Asteroid
+{
+    float x;
+    float y;
+    float speed;
+    float radius;
+    bool active;
+};
+
 void updateShip(Ship* ship, float dt)
 {
     float dx = 0.0f;
@@ -95,6 +107,92 @@ void drawBullets(Bullet* bullets, int count)
     }
 }
 
+void spawnAsteroid(Asteroid* asteroids, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (!asteroids[i].active)
+        {
+            asteroids[i].radius = (float)GetRandomValue(15, 40);
+            asteroids[i].x = (float)GetRandomValue((int)asteroids[i].radius, SCREEN_WIDTH - (int)asteroids[i].radius);
+            asteroids[i].y = -asteroids[i].radius;
+            asteroids[i].speed = (float)GetRandomValue(100, 250);
+            asteroids[i].active = true;
+            return;
+        }
+    }
+}
+
+void updateAsteroids(Asteroid* asteroids, int count, float dt)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (asteroids[i].active)
+        {
+            asteroids[i].y = asteroids[i].y + asteroids[i].speed * dt;
+            if (asteroids[i].y - asteroids[i].radius > (float)SCREEN_HEIGHT)
+            {
+                asteroids[i].active = false;
+            }
+        }
+    }
+}
+
+void drawAsteroids(Asteroid* asteroids, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (asteroids[i].active)
+        {
+            DrawCircle((int)asteroids[i].x, (int)asteroids[i].y, asteroids[i].radius, GRAY);
+        }
+    }
+}
+
+bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2)
+{
+    float dx = x2 - x1;
+    float dy = y2 - y1;
+    float r = r1 + r2;
+    return dx * dx + dy * dy < r * r;
+}
+
+int handleBulletHits(Bullet* bullets, int bulletCount, Asteroid* asteroids, int asteroidCount)
+{
+    int destroyed = 0;
+    for (int b = 0; b < bulletCount; b++)
+    {
+        if (!bullets[b].active) continue;
+        for (int a = 0; a < asteroidCount; a++)
+        {
+            if (!asteroids[a].active) continue;
+            if (circlesOverlap(bullets[b].x, bullets[b].y, 4.0f,
+                               asteroids[a].x, asteroids[a].y, asteroids[a].radius))
+            {
+                bullets[b].active = false;
+                asteroids[a].active = false;
+                destroyed++;
+                break;
+            }
+        }
+    }
+    return destroyed;
+}
+
+bool shipHitAsteroid(Ship* ship, Asteroid* asteroids, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (asteroids[i].active &&
+            circlesOverlap(ship->x, ship->y, ship->halfSize * 0.8f,
+                           asteroids[i].x, asteroids[i].y, asteroids[i].radius))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
@@ -112,6 +210,14 @@ int main()
         bullets[i].active = false;
     }
 
+    Asteroid asteroids[MAX_ASTEROIDS];
+    for (int i = 0; i < MAX_ASTEROIDS; i++)
+    {
+        asteroids[i].active = false;
+    }
+    float spawnTimer = 0.0f;
+    int destroyedTotal = 0;
+
     while (!WindowShouldClose())
     {
         updateShip(&ship, DT);
@@ -121,11 +227,28 @@ int main()
         }
         updateBullets(bullets, MAX_BULLETS, DT);
 
+        spawnTimer = spawnTimer + DT;
+        if (spawnTimer >= SPAWN_INTERVAL)
+        {
+            spawnTimer = 0.0f;
+            spawnAsteroid(asteroids, MAX_ASTEROIDS);
+        }
+        updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
+
+        destroyedTotal = destroyedTotal + handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
+        bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
+
         BeginDrawing();
         ClearBackground(BLACK);
+        drawAsteroids(asteroids, MAX_ASTEROIDS);
         drawBullets(bullets, MAX_BULLETS);
         drawShip(&ship);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
+        DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
+        if (shipHit)
+        {
+            DrawText("HIT!", SCREEN_WIDTH / 2 - 40, SCREEN_HEIGHT / 2, 40, RED);
+        }
         DrawFPS(SCREEN_WIDTH - 90, 10);
         EndDrawing();
     }
