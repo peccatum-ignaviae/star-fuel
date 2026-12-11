@@ -13,6 +13,9 @@ struct Ship
 };
 
 const int MAX_BULLETS = 32;
+const int MAX_FUEL = 100;
+const int SHOT_COST = 5;
+const int FUEL_PER_KILL = 8;
 
 struct Bullet
 {
@@ -215,15 +218,18 @@ int main()
     {
         asteroids[i].active = false;
     }
+    
     float spawnTimer = 0.0f;
     int destroyedTotal = 0;
+    int fuel = MAX_FUEL;
 
     while (!WindowShouldClose())
     {
         updateShip(&ship, DT);
-        if (IsKeyPressed(KEY_SPACE))
+        if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
         {
             fireBullet(bullets, MAX_BULLETS, &ship);
+            fuel = fuel - SHOT_COST;
         }
         updateBullets(bullets, MAX_BULLETS, DT);
 
@@ -235,7 +241,10 @@ int main()
         }
         updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
 
-        destroyedTotal = destroyedTotal + handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
+        int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
+        destroyedTotal = destroyedTotal + destroyedNow;
+        fuel = fuel + destroyedNow * FUEL_PER_KILL;
+        if (fuel > MAX_FUEL) fuel = MAX_FUEL;
         bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
 
         BeginDrawing();
@@ -244,6 +253,7 @@ int main()
         drawBullets(bullets, MAX_BULLETS);
         drawShip(&ship);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
+        DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
         DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
         if (shipHit)
         {
