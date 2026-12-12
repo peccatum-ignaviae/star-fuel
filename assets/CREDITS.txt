@@ -1,3 +1,8 @@
 Sprites: "Spaceship Shooter Environment" by Ansimuz (Luis Zuno)
 https://ansimuz.itch.io/spaceship-shooter-environment
 License: CC0 (public domain)
+
+Sounds: "Sci-fi Sounds" by Kenney (www.kenney.nl)
+https://kenney.nl/assets/sci-fi-sounds
+License: CC0 (public domain)
+Music: "Spaceship Shooter Environment" by Ansimuz, CC0

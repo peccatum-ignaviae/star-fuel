@@ -18,6 +18,12 @@ int main()
     SetMusicVolume(music, 0.5f);
     PlayMusicStream(music);
 
+    Sound shootSound = LoadSound("assets/shoot.ogg");
+    Sound explosionSound = LoadSound("assets/explosion.ogg");
+    SetMasterVolume(0.5f);
+    SetSoundVolume(shootSound, 0.15f);
+    SetSoundVolume(explosionSound, 0.5f);
+
     Texture2D shipTexture = LoadTexture("assets/ship.png");
     Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
     Texture2D enemyTexture = LoadTexture("assets/enemy-big.png");
@@ -74,6 +80,7 @@ int main()
             if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
             {
                 fireBullet(bullets, MAX_BULLETS, &ship);
+                PlaySound(shootSound);
                 fuel = fuel - SHOT_COST;
             }
             updateBullets(bullets, MAX_BULLETS, DT);
@@ -89,6 +96,8 @@ int main()
             int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS,
                                                 explosions, MAX_EXPLOSIONS);
             destroyedTotal = destroyedTotal + destroyedNow;
+            if (destroyedNow > 0)
+                PlaySound(explosionSound);
             fuel = fuel + destroyedNow * FUEL_PER_KILL;
             if (fuel > MAX_FUEL)
                 fuel = MAX_FUEL;
@@ -147,6 +156,8 @@ int main()
     UnloadTexture(desertTexture);
     UnloadTexture(cloudsTexture);
     UnloadTexture(explosionTexture);
+    UnloadSound(shootSound);
+    UnloadSound(explosionSound);
     UnloadMusicStream(music);
     CloseAudioDevice();
     CloseWindow();
