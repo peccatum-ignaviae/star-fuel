@@ -1,0 +1,70 @@
+#include "game.h"
+#include "config.h"
+
+bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2)
+{
+    float dx = x2 - x1;
+    float dy = y2 - y1;
+    float r = r1 + r2;
+    return dx * dx + dy * dy < r * r;
+}
+
+int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount)
+{
+    int destroyed = 0;
+    for (int b = 0; b < bulletCount; b++)
+    {
+        if (!bullets[b].active)
+            continue;
+        for (int a = 0; a < asteroidCount; a++)
+        {
+            if (!asteroids[a].active)
+                continue;
+            if (circlesOverlap(bullets[b].x, bullets[b].y, 4.0f,
+                               asteroids[a].x, asteroids[a].y, asteroids[a].radius))
+            {
+                bullets[b].active = false;
+                asteroids[a].active = false;
+                destroyed++;
+                break;
+            }
+        }
+    }
+    return destroyed;
+}
+
+bool shipHitAsteroid(Ship *ship, Asteroid *asteroids, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (asteroids[i].active &&
+            circlesOverlap(ship->x, ship->y, ship->halfSize * 0.8f,
+                           asteroids[i].x, asteroids[i].y, asteroids[i].radius))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
+               int *fuel, int *destroyedTotal, float *spawnTimer)
+{
+    ship->x = (float)SCREEN_WIDTH / 2.0f;
+    ship->y = (float)SCREEN_HEIGHT - 60.0f;
+    ship->speed = 300.0f;
+    ship->halfSize = 20.0f;
+
+    for (int i = 0; i < MAX_BULLETS; i++)
+    {
+        bullets[i].active = false;
+    }
+    for (int i = 0; i < MAX_ASTEROIDS; i++)
+    {
+        asteroids[i].active = false;
+    }
+
+    *fuel = MAX_FUEL;
+    *destroyedTotal = 0;
+    *spawnTimer = 0.0f;
+}

@@ -12,7 +12,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
-add_executable(StarFuel src/main.cpp)
+add_executable(StarFuel
+    src/main.cpp
+    src/ship.cpp
+    src/bullet.cpp
+    src/asteroid.cpp
+    src/game.cpp
+)
 target_link_libraries(StarFuel PRIVATE raylib)
 
 if (MSVC)
