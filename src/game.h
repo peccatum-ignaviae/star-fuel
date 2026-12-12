@@ -16,3 +16,4 @@ int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int 
 bool shipHitAsteroid(Ship *ship, Asteroid *asteroids, int count);
 void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
                int *fuel, int *destroyedTotal, float *spawnTimer);
+float currentSpawnInterval(int destroyedTotal);

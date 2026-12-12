@@ -1,3 +1,4 @@
+
 #include "raylib.h"
 #include "config.h"
 #include "ship.h"
@@ -35,7 +36,7 @@ int main()
             updateBullets(bullets, MAX_BULLETS, DT);
 
             spawnTimer = spawnTimer + DT;
-            if (spawnTimer >= SPAWN_INTERVAL)
+            if (spawnTimer >= currentSpawnInterval(destroyedTotal))
             {
                 spawnTimer = 0.0f;
                 spawnAsteroid(asteroids, MAX_ASTEROIDS);

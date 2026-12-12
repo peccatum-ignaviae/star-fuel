@@ -68,3 +68,11 @@ void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
     *destroyedTotal = 0;
     *spawnTimer = 0.0f;
 }
+
+float currentSpawnInterval(int destroyedTotal)
+{
+    float interval = SPAWN_INTERVAL - (float)destroyedTotal * SPAWN_SPEEDUP;
+    if (interval < SPAWN_INTERVAL_MIN)
+        interval = SPAWN_INTERVAL_MIN;
+    return interval;
+}
