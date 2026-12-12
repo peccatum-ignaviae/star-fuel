@@ -18,6 +18,7 @@ add_executable(StarFuel
     src/bullet.cpp
     src/asteroid.cpp
     src/game.cpp
+    src/background.cpp
 )
 target_link_libraries(StarFuel PRIVATE raylib)
 

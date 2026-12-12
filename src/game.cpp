@@ -76,3 +76,12 @@ float currentSpawnInterval(int destroyedTotal)
         interval = SPAWN_INTERVAL_MIN;
     return interval;
 }
+
+int currentLevel(int destroyedTotal)
+{
+    if (destroyedTotal >= LEVEL_3_KILLS)
+        return 2;
+    if (destroyedTotal >= LEVEL_2_KILLS)
+        return 1;
+    return 0;
+}

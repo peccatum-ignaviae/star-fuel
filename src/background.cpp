@@ -1,0 +1,52 @@
+#include "background.h"
+#include "config.h"
+
+void drawScrollingBackground(Texture2D texture, float scrollY)
+{
+    float scale = (float)SCREEN_WIDTH / (float)texture.width;
+    float height = (float)texture.height * scale;
+
+    float offset = scrollY;
+    while (offset >= height)
+        offset = offset - height;
+
+    Rectangle source = {0.0f, 0.0f, (float)texture.width, (float)texture.height};
+    Rectangle top = {0.0f, offset - height, (float)SCREEN_WIDTH, height};
+    Rectangle bottom = {0.0f, offset, (float)SCREEN_WIDTH, height};
+    Vector2 origin = {0.0f, 0.0f};
+
+    DrawTexturePro(texture, source, top, origin, 0.0f, WHITE);
+    DrawTexturePro(texture, source, bottom, origin, 0.0f, WHITE);
+}
+
+void initStars(Star *stars, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        stars[i].x = (float)GetRandomValue(0, SCREEN_WIDTH);
+        stars[i].y = (float)GetRandomValue(0, SCREEN_HEIGHT);
+        stars[i].size = (float)GetRandomValue(1, 3);
+        stars[i].speed = stars[i].size * 40.0f;
+    }
+}
+
+void updateStars(Star *stars, int count, float dt)
+{
+    for (int i = 0; i < count; i++)
+    {
+        stars[i].y = stars[i].y + stars[i].speed * dt;
+        if (stars[i].y > (float)SCREEN_HEIGHT)
+        {
+            stars[i].y = 0.0f;
+            stars[i].x = (float)GetRandomValue(0, SCREEN_WIDTH);
+        }
+    }
+}
+
+void drawStars(Star *stars, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        DrawRectangle((int)stars[i].x, (int)stars[i].y, (int)stars[i].size, (int)stars[i].size, RAYWHITE);
+    }
+}

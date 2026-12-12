@@ -5,6 +5,7 @@
 #include "bullet.h"
 #include "asteroid.h"
 #include "game.h"
+#include "background.h"
 
 int main()
 {
@@ -14,6 +15,12 @@ int main()
     Texture2D shipTexture = LoadTexture("assets/ship.png");
     Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
     Texture2D enemyTexture = LoadTexture("assets/enemy-big.png");
+    Texture2D riverTexture = LoadTexture("assets/river-background.png");
+    Texture2D desertTexture = LoadTexture("assets/desert-background.png");
+
+    Star stars[MAX_STARS];
+    initStars(stars, MAX_STARS);
+    float backgroundScroll = 0.0f;
 
     Ship ship;
     Bullet bullets[MAX_BULLETS];
@@ -28,6 +35,9 @@ int main()
 
     while (!WindowShouldClose())
     {
+        backgroundScroll = backgroundScroll + BACKGROUND_SPEED * DT;
+        updateStars(stars, MAX_STARS, DT);
+
         switch (state)
         {
         case STATE_PLAYING:
@@ -75,6 +85,18 @@ int main()
 
         BeginDrawing();
         ClearBackground(BLACK);
+        switch (currentLevel(destroyedTotal))
+        {
+        case 0:
+            drawScrollingBackground(riverTexture, backgroundScroll);
+            break;
+        case 1:
+            drawScrollingBackground(desertTexture, backgroundScroll);
+            break;
+        default:
+            drawStars(stars, MAX_STARS);
+            break;
+        }
         drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
         drawBullets(bullets, MAX_BULLETS, bulletTexture);
         drawShip(&ship, shipTexture);
@@ -94,6 +116,8 @@ int main()
     UnloadTexture(shipTexture);
     UnloadTexture(bulletTexture);
     UnloadTexture(enemyTexture);
+    UnloadTexture(riverTexture);
+    UnloadTexture(desertTexture);
     CloseWindow();
     return 0;
 }
