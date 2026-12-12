@@ -1,7 +1,7 @@
 #include "background.h"
 #include "config.h"
 
-void drawScrollingBackground(Texture2D texture, float scrollY)
+void drawScrollingBackground(Texture2D texture, float scrollY, float alpha)
 {
     float scale = (float)SCREEN_WIDTH / (float)texture.width;
     float height = (float)texture.height * scale;
@@ -15,8 +15,8 @@ void drawScrollingBackground(Texture2D texture, float scrollY)
     Rectangle bottom = {0.0f, offset, (float)SCREEN_WIDTH, height};
     Vector2 origin = {0.0f, 0.0f};
 
-    DrawTexturePro(texture, source, top, origin, 0.0f, WHITE);
-    DrawTexturePro(texture, source, bottom, origin, 0.0f, WHITE);
+    DrawTexturePro(texture, source, top, origin, 0.0f, Fade(WHITE, alpha));
+    DrawTexturePro(texture, source, bottom, origin, 0.0f, Fade(WHITE, alpha));
 }
 
 void drawCloudLayer(Texture2D texture, float scrollY)
@@ -60,10 +60,28 @@ void updateStars(Star *stars, int count, float dt)
     }
 }
 
-void drawStars(Star *stars, int count)
+void drawStars(Star *stars, int count, float alpha)
 {
     for (int i = 0; i < count; i++)
     {
-        DrawRectangle((int)stars[i].x, (int)stars[i].y, (int)stars[i].size, (int)stars[i].size, RAYWHITE);
+        DrawRectangle((int)stars[i].x, (int)stars[i].y, (int)stars[i].size, (int)stars[i].size, Fade(RAYWHITE, alpha));
+    }
+}
+
+void drawLevelBackground(int level, Texture2D river, Texture2D desert,
+                         Star *stars, int starCount, float scrollY, float alpha)
+{
+    switch (level)
+    {
+    case 0:
+        drawScrollingBackground(river, scrollY, alpha);
+        break;
+    case 1:
+        drawScrollingBackground(desert, scrollY, alpha);
+        break;
+    default:
+        DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, alpha));
+        drawStars(stars, starCount, alpha);
+        break;
     }
 }

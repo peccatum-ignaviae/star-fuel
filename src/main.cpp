@@ -11,6 +11,11 @@ int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);
+    InitAudioDevice();
+
+    Music music = LoadMusicStream("assets/music.ogg");
+    SetMusicVolume(music, 0.5f);
+    PlayMusicStream(music);
 
     Texture2D shipTexture = LoadTexture("assets/ship.png");
     Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
@@ -24,6 +29,7 @@ int main()
     float backgroundScroll = 0.0f;
     float cloudScroll = 0.0f;
     int previousLevel = 0;
+    int oldLevel = 0;
     float fadeTimer = 0.0f;
 
     Ship ship;
@@ -39,6 +45,7 @@ int main()
 
     while (!WindowShouldClose())
     {
+        UpdateMusicStream(music);
         backgroundScroll = backgroundScroll + BACKGROUND_SPEED * DT;
         cloudScroll = cloudScroll + CLOUD_SPEED * DT;
         updateStars(stars, MAX_STARS, DT);
@@ -46,6 +53,7 @@ int main()
         int level = currentLevel(destroyedTotal);
         if (level != previousLevel)
         {
+            oldLevel = previousLevel;
             previousLevel = level;
             fadeTimer = LEVEL_FADE_TIME;
         }
@@ -99,25 +107,15 @@ int main()
 
         BeginDrawing();
         ClearBackground(BLACK);
-        switch (level)
-        {
-        case 0:
-            drawScrollingBackground(riverTexture, backgroundScroll);
-            break;
-        case 1:
-            drawScrollingBackground(desertTexture, backgroundScroll);
-            break;
-        default:
-            drawStars(stars, MAX_STARS);
-            break;
-        }
-        if (level < 2)
-            drawCloudLayer(cloudsTexture, cloudScroll);
+        float newAlpha = 1.0f;
         if (fadeTimer > 0.0f)
         {
-            float alpha = fadeTimer / LEVEL_FADE_TIME;
-            DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, alpha));
+            drawLevelBackground(oldLevel, riverTexture, desertTexture, stars, MAX_STARS, backgroundScroll, 1.0f);
+            newAlpha = 1.0f - fadeTimer / LEVEL_FADE_TIME;
         }
+        drawLevelBackground(level, riverTexture, desertTexture, stars, MAX_STARS, backgroundScroll, newAlpha);
+        if (level < 2)
+            drawCloudLayer(cloudsTexture, cloudScroll);
         drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
         drawBullets(bullets, MAX_BULLETS, bulletTexture);
         drawShip(&ship, shipTexture);
@@ -140,6 +138,8 @@ int main()
     UnloadTexture(riverTexture);
     UnloadTexture(desertTexture);
     UnloadTexture(cloudsTexture);
+    UnloadMusicStream(music);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
