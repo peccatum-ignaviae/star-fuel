@@ -1,5 +1,7 @@
 #pragma once
 
+#include "raylib.h"
+
 struct Ship
 {
     float x;
@@ -9,4 +11,4 @@ struct Ship
 };
 
 void updateShip(Ship *ship, float dt);
-void drawShip(Ship *ship);
+void drawShip(Ship *ship, Texture2D texture);

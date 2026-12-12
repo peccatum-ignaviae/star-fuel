@@ -34,10 +34,17 @@ void updateShip(Ship *ship, float dt)
         ship->y = maxY;
 }
 
-void drawShip(Ship *ship)
+void drawShip(Ship *ship, Texture2D texture)
 {
-    Vector2 nose = {ship->x, ship->y - ship->halfSize};
-    Vector2 left = {ship->x - ship->halfSize, ship->y + ship->halfSize};
-    Vector2 right = {ship->x + ship->halfSize, ship->y + ship->halfSize};
-    DrawTriangle(nose, left, right, SKYBLUE);
+    float frameWidth = 16.0f;
+    float frameHeight = 24.0f;
+    int engineFrame = (int)(GetTime() * 10.0) % 2;
+
+    Rectangle source = {2.0f * frameWidth, (float)engineFrame * frameHeight, frameWidth, frameHeight};
+    float width = frameWidth * SPRITE_SCALE;
+    float height = frameHeight * SPRITE_SCALE;
+    Rectangle dest = {ship->x, ship->y, width, height};
+    Vector2 origin = {width / 2.0f, height / 2.0f};
+
+    DrawTexturePro(texture, source, dest, origin, 0.0f, WHITE);
 }

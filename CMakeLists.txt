@@ -21,6 +21,12 @@ add_executable(StarFuel
 )
 target_link_libraries(StarFuel PRIVATE raylib)
 
+add_custom_command(TARGET StarFuel POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets
+            $<TARGET_FILE_DIR:StarFuel>/assets
+)
+
 if (MSVC)
     target_compile_options(StarFuel PRIVATE /utf-8)
 endif()

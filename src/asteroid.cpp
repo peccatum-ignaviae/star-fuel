@@ -33,13 +33,20 @@ void updateAsteroids(Asteroid *asteroids, int count, float dt)
     }
 }
 
-void drawAsteroids(Asteroid *asteroids, int count)
+void drawAsteroids(Asteroid *asteroids, int count, Texture2D texture)
 {
+    float frameSize = 32.0f;
+    int frame = (int)(GetTime() * 10.0) % 2;
+    Rectangle source = {(float)frame * frameSize, 0.0f, frameSize, frameSize};
+
     for (int i = 0; i < count; i++)
     {
         if (asteroids[i].active)
         {
-            DrawCircle((int)asteroids[i].x, (int)asteroids[i].y, asteroids[i].radius, GRAY);
+            float size = asteroids[i].radius * 2.0f;
+            Rectangle dest = {asteroids[i].x, asteroids[i].y, size, size};
+            Vector2 origin = {size / 2.0f, size / 2.0f};
+            DrawTexturePro(texture, source, dest, origin, 0.0f, WHITE);
         }
     }
 }

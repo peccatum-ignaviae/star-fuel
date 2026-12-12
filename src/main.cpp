@@ -11,6 +11,10 @@ int main()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);
 
+    Texture2D shipTexture = LoadTexture("assets/ship.png");
+    Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
+    Texture2D enemyTexture = LoadTexture("assets/enemy-big.png");
+
     Ship ship;
     Bullet bullets[MAX_BULLETS];
     Asteroid asteroids[MAX_ASTEROIDS];
@@ -71,9 +75,9 @@ int main()
 
         BeginDrawing();
         ClearBackground(BLACK);
-        drawAsteroids(asteroids, MAX_ASTEROIDS);
-        drawBullets(bullets, MAX_BULLETS);
-        drawShip(&ship);
+        drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
+        drawBullets(bullets, MAX_BULLETS, bulletTexture);
+        drawShip(&ship, shipTexture);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
         DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
         DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
@@ -87,6 +91,9 @@ int main()
         EndDrawing();
     }
 
+    UnloadTexture(shipTexture);
+    UnloadTexture(bulletTexture);
+    UnloadTexture(enemyTexture);
     CloseWindow();
     return 0;
 }
