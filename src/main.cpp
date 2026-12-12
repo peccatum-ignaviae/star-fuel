@@ -20,6 +20,7 @@ int main()
     resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
 
     int state = STATE_PLAYING;
+    int best = 0;
 
     while (!WindowShouldClose())
     {
@@ -54,6 +55,8 @@ int main()
             if (shipHit || outOfFuel)
             {
                 state = STATE_GAME_OVER;
+                if (destroyedTotal > best)
+                    best = destroyedTotal;
             }
             break;
         }
@@ -74,6 +77,7 @@ int main()
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
         DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
         DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
+        DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
         if (state == STATE_GAME_OVER)
         {
             DrawText("GAME OVER", SCREEN_WIDTH / 2 - 150, SCREEN_HEIGHT / 2 - 40, 50, RED);
