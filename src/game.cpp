@@ -9,7 +9,8 @@ bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2)
     return dx * dx + dy * dy < r * r;
 }
 
-int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount)
+int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount,
+                     Explosion *explosions, int explosionCount)
 {
     int destroyed = 0;
     for (int b = 0; b < bulletCount; b++)
@@ -25,6 +26,7 @@ int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int 
             {
                 bullets[b].active = false;
                 asteroids[a].active = false;
+                spawnExplosion(explosions, explosionCount, asteroids[a].x, asteroids[a].y, asteroids[a].radius * 2.0f);
                 destroyed++;
                 break;
             }

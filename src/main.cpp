@@ -6,6 +6,7 @@
 #include "asteroid.h"
 #include "game.h"
 #include "background.h"
+#include "explosion.h"
 
 int main()
 {
@@ -23,6 +24,10 @@ int main()
     Texture2D riverTexture = LoadTexture("assets/river-background.png");
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
     Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
+    Texture2D explosionTexture = LoadTexture("assets/explosion.png");
+
+    Explosion explosions[MAX_EXPLOSIONS];
+    clearExplosions(explosions, MAX_EXPLOSIONS);
 
     Star stars[MAX_STARS];
     initStars(stars, MAX_STARS);
@@ -49,6 +54,7 @@ int main()
         backgroundScroll = backgroundScroll + BACKGROUND_SPEED * DT;
         cloudScroll = cloudScroll + CLOUD_SPEED * DT;
         updateStars(stars, MAX_STARS, DT);
+        updateExplosions(explosions, MAX_EXPLOSIONS, DT);
 
         int level = currentLevel(destroyedTotal);
         if (level != previousLevel)
@@ -80,7 +86,8 @@ int main()
             }
             updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
 
-            int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS);
+            int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS,
+                                                explosions, MAX_EXPLOSIONS);
             destroyedTotal = destroyedTotal + destroyedNow;
             fuel = fuel + destroyedNow * FUEL_PER_KILL;
             if (fuel > MAX_FUEL)
@@ -119,6 +126,7 @@ int main()
         drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
         drawBullets(bullets, MAX_BULLETS, bulletTexture);
         drawShip(&ship, shipTexture);
+        drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
         DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
         DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
@@ -138,6 +146,7 @@ int main()
     UnloadTexture(riverTexture);
     UnloadTexture(desertTexture);
     UnloadTexture(cloudsTexture);
+    UnloadTexture(explosionTexture);
     UnloadMusicStream(music);
     CloseAudioDevice();
     CloseWindow();

@@ -3,6 +3,7 @@
 #include "ship.h"
 #include "bullet.h"
 #include "asteroid.h"
+#include "explosion.h"
 
 const int STATE_PLAYING = 0;
 const int STATE_GAME_OVER = 1;
@@ -15,7 +16,8 @@ const int LEVEL_2_KILLS = 15;
 const int LEVEL_3_KILLS = 30;
 
 bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2);
-int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount);
+int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount,
+                     Explosion *explosions, int explosionCount);
 bool shipHitAsteroid(Ship *ship, Asteroid *asteroids, int count);
 void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
                int *fuel, int *destroyedTotal, float *spawnTimer);
