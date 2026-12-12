@@ -17,10 +17,14 @@ int main()
     Texture2D enemyTexture = LoadTexture("assets/enemy-big.png");
     Texture2D riverTexture = LoadTexture("assets/river-background.png");
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
+    Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
 
     Star stars[MAX_STARS];
     initStars(stars, MAX_STARS);
     float backgroundScroll = 0.0f;
+    float cloudScroll = 0.0f;
+    int previousLevel = 0;
+    float fadeTimer = 0.0f;
 
     Ship ship;
     Bullet bullets[MAX_BULLETS];
@@ -36,7 +40,17 @@ int main()
     while (!WindowShouldClose())
     {
         backgroundScroll = backgroundScroll + BACKGROUND_SPEED * DT;
+        cloudScroll = cloudScroll + CLOUD_SPEED * DT;
         updateStars(stars, MAX_STARS, DT);
+
+        int level = currentLevel(destroyedTotal);
+        if (level != previousLevel)
+        {
+            previousLevel = level;
+            fadeTimer = LEVEL_FADE_TIME;
+        }
+        if (fadeTimer > 0.0f)
+            fadeTimer = fadeTimer - DT;
 
         switch (state)
         {
@@ -85,7 +99,7 @@ int main()
 
         BeginDrawing();
         ClearBackground(BLACK);
-        switch (currentLevel(destroyedTotal))
+        switch (level)
         {
         case 0:
             drawScrollingBackground(riverTexture, backgroundScroll);
@@ -96,6 +110,13 @@ int main()
         default:
             drawStars(stars, MAX_STARS);
             break;
+        }
+        if (level < 2)
+            drawCloudLayer(cloudsTexture, cloudScroll);
+        if (fadeTimer > 0.0f)
+        {
+            float alpha = fadeTimer / LEVEL_FADE_TIME;
+            DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, alpha));
         }
         drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
         drawBullets(bullets, MAX_BULLETS, bulletTexture);
@@ -118,6 +139,7 @@ int main()
     UnloadTexture(enemyTexture);
     UnloadTexture(riverTexture);
     UnloadTexture(desertTexture);
+    UnloadTexture(cloudsTexture);
     CloseWindow();
     return 0;
 }

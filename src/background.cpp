@@ -19,6 +19,23 @@ void drawScrollingBackground(Texture2D texture, float scrollY)
     DrawTexturePro(texture, source, bottom, origin, 0.0f, WHITE);
 }
 
+void drawCloudLayer(Texture2D texture, float scrollY)
+{
+    float scale = (float)SCREEN_WIDTH / (float)texture.width;
+    float height = (float)texture.height * scale;
+    float period = (float)SCREEN_HEIGHT + height * 2.0f;
+
+    float offset = scrollY;
+    while (offset >= period)
+        offset = offset - period;
+
+    Rectangle source = {0.0f, 0.0f, (float)texture.width, (float)texture.height};
+    Rectangle dest = {0.0f, offset - height, (float)SCREEN_WIDTH, height};
+    Vector2 origin = {0.0f, 0.0f};
+
+    DrawTexturePro(texture, source, dest, origin, 0.0f, WHITE);
+}
+
 void initStars(Star *stars, int count)
 {
     for (int i = 0; i < count; i++)
