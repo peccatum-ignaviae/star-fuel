@@ -8,6 +8,9 @@
 
 const int STATE_PLAYING = 0;
 const int STATE_GAME_OVER = 1;
+const int STATE_MENU = 2;
+const int STATE_SETTINGS = 3;
+const int STATE_PAUSED = 4;
 
 const int MAX_FUEL = 100;
 const int SHOT_COST = 5;
