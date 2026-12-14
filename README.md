@@ -22,15 +22,18 @@ Unzip and run `StarFuel.exe` (keep the `assets` folder next to it).
 
 ## Build
 
-Requirements: Windows, Visual Studio Build Tools 2022, CMake 3.22+.
-raylib 6.2 is downloaded automatically by CMake.
+1. Install [Visual Studio Build Tools 2022](https://visualstudio.microsoft.com/downloads/) (workload "Desktop development with C++") and [CMake](https://cmake.org/download/) 3.22 or newer.
+2. Clone the repository and build:
 
 ```powershell
+git clone https://github.com/peccatum-ignaviae/star-fuel.git
+cd star-fuel
 cmake -S . -B build
 cmake --build build --config Release
 .\build\Release\StarFuel.exe
 ```
 
+raylib 6.2 is downloaded automatically by CMake during the first build (internet required).
 ## Libraries and assets
 
 - [raylib 6.2](https://github.com/raysan5/raylib) (zlib license)
