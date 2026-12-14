@@ -5,6 +5,7 @@
 #include "asteroid.h"
 #include "explosion.h"
 #include "enemy_bullet.h"
+#include "boss.h"
 
 const int STATE_PLAYING = 0;
 const int STATE_GAME_OVER = 1;
@@ -29,3 +30,4 @@ void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
 float currentSpawnInterval(int destroyedTotal);
 int currentLevel(int destroyedTotal);
 int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count);
+int handleBossHits(Bullet *bullets, int count, Boss *boss);
