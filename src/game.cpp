@@ -87,3 +87,20 @@ int currentLevel(int destroyedTotal)
         return 1;
     return 0;
 }
+
+int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count)
+{
+    int hits = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (!bullets[i].active)
+            continue;
+        if (circlesOverlap(ship->x, ship->y, ship->halfSize * 0.8f,
+                           bullets[i].x, bullets[i].y, ENEMY_BULLET_RADIUS))
+        {
+            bullets[i].active = false;
+            hits++;
+        }
+    }
+    return hits;
+}

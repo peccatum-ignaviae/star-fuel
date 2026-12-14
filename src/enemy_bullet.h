@@ -1,0 +1,22 @@
+#pragma once
+
+#include "raylib.h"
+#include "asteroid.h"
+
+const int MAX_ENEMY_BULLETS = 32;
+const float ENEMY_FIRE_INTERVAL = 1.2f;
+const float ENEMY_BULLET_SPEED = 300.0f;
+const float ENEMY_BULLET_RADIUS = 6.0f;
+
+struct EnemyBullet
+{
+    float x;
+    float y;
+    float speed;
+    bool active;
+};
+
+void clearEnemyBullets(EnemyBullet *bullets, int count);
+void enemyFire(EnemyBullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount);
+void updateEnemyBullets(EnemyBullet *bullets, int count, float dt);
+void drawEnemyBullets(EnemyBullet *bullets, int count, Texture2D texture);

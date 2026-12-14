@@ -1,4 +1,3 @@
-
 #include "raylib.h"
 #include "config.h"
 #include "ship.h"
@@ -7,6 +6,7 @@
 #include "game.h"
 #include "background.h"
 #include "explosion.h"
+#include "enemy_bullet.h"
 
 int main()
 {
@@ -46,10 +46,13 @@ int main()
     Ship ship;
     Bullet bullets[MAX_BULLETS];
     Asteroid asteroids[MAX_ASTEROIDS];
+    EnemyBullet enemyBullets[MAX_ENEMY_BULLETS];
+    float enemyFireTimer = 0.0f;
     int fuel;
     int destroyedTotal;
     float spawnTimer;
     resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+    clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
 
     int state = STATE_PLAYING;
     int best = 0;
@@ -93,6 +96,14 @@ int main()
             }
             updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
 
+            enemyFireTimer = enemyFireTimer + DT;
+            if (enemyFireTimer >= ENEMY_FIRE_INTERVAL)
+            {
+                enemyFireTimer = 0.0f;
+                enemyFire(enemyBullets, MAX_ENEMY_BULLETS, asteroids, MAX_ASTEROIDS);
+            }
+            updateEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, DT);
+
             int destroyedNow = handleBulletHits(bullets, MAX_BULLETS, asteroids, MAX_ASTEROIDS,
                                                 explosions, MAX_EXPLOSIONS);
             destroyedTotal = destroyedTotal + destroyedNow;
@@ -101,6 +112,11 @@ int main()
             fuel = fuel + destroyedNow * FUEL_PER_KILL;
             if (fuel > MAX_FUEL)
                 fuel = MAX_FUEL;
+
+            int enemyHits = handleEnemyBulletHits(&ship, enemyBullets, MAX_ENEMY_BULLETS);
+            fuel = fuel - enemyHits * ENEMY_HIT_FUEL;
+            if (fuel < 0)
+                fuel = 0;
 
             bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
             bool outOfFuel = fuel < SHOT_COST && countActiveBullets(bullets, MAX_BULLETS) == 0;
@@ -116,6 +132,8 @@ int main()
             if (IsKeyPressed(KEY_ENTER))
             {
                 resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+                clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
+                enemyFireTimer = 0.0f;
                 state = STATE_PLAYING;
             }
             break;
@@ -134,6 +152,7 @@ int main()
             drawCloudLayer(cloudsTexture, cloudScroll);
         drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
         drawBullets(bullets, MAX_BULLETS, bulletTexture);
+        drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
         drawShip(&ship, shipTexture);
         drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
         DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
