@@ -16,7 +16,6 @@ const int STATE_PAUSED = 4;
 const int MAX_FUEL = 100;
 const int SHOT_COST = 5;
 const int FUEL_PER_KILL = 8;
-const int ENEMY_HIT_FUEL = 20;
 
 const int LEVEL_2_KILLS = 15;
 const int LEVEL_3_KILLS = 30;

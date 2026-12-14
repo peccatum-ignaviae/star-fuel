@@ -40,6 +40,7 @@ int main()
     Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
     Texture2D explosionTexture = LoadTexture("assets/explosion.png");
     Texture2D bossTexture = LoadTexture("assets/boss.png");
+    Texture2D heartsTexture = LoadTexture("assets/hearts.png");
 
     RenderTexture2D screen = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -202,15 +203,21 @@ int main()
                 fuel = MAX_FUEL;
 
             int enemyHits = handleEnemyBulletHits(&ship, enemyBullets, MAX_ENEMY_BULLETS);
-            fuel = fuel - enemyHits * ENEMY_HIT_FUEL;
-            if (fuel < 0)
-                fuel = 0;
 
             bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
+            if (enemyHits > 0)
+                shipHit = true;
             if (boss.active && circlesOverlap(ship.x, ship.y, ship.halfSize * 0.8f, boss.x, boss.y, boss.radius * 0.7f))
                 shipHit = true;
             bool outOfFuel = fuel < SHOT_COST && countActiveBullets(bullets, MAX_BULLETS) == 0;
-            if (shipHit || outOfFuel)
+            if (shipHit && ship.invincibleTimer <= 0.0f)
+            {
+                ship.lives = ship.lives - 1;
+                ship.invincibleTimer = INVINCIBLE_TIME;
+                spawnExplosion(explosions, MAX_EXPLOSIONS, ship.x, ship.y, 60.0f);
+                PlaySound(explosionSound);
+            }
+            if (ship.lives <= 0 || outOfFuel)
             {
                 state = STATE_GAME_OVER;
                 if (destroyedTotal > best)
@@ -281,6 +288,7 @@ int main()
             DrawText("FUEL", barX + barWidth / 2 - labelWidth / 2, barY - 28, 20, barColor);
             DrawText(TextFormat("%i", fuel), barX - 10, barY + barHeight + 8, 20, RAYWHITE);
             DrawText(TextFormat("Best: %i", best), 20, 90, 20, BLUE);
+            drawLives(&ship, heartsTexture);
             drawBossHealthBar(&boss);
             if (state == STATE_PAUSED)
                 drawPause();
@@ -320,6 +328,7 @@ int main()
     UnloadTexture(cloudsTexture);
     UnloadTexture(explosionTexture);
     UnloadTexture(bossTexture);
+    UnloadTexture(heartsTexture);
     UnloadSound(shootSound);
     UnloadSound(explosionSound);
     UnloadMusicStream(music);
