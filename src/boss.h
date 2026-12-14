@@ -5,10 +5,10 @@
 
 const int BOSS_COUNT = 3;
 const int BOSS_KILLS[BOSS_COUNT] = {20, 40, 60};
-const int BOSS_HP[BOSS_COUNT] = {35, 50, 60};
+const int BOSS_HP[BOSS_COUNT] = {30, 45, 60};
 const float BOSS_SPEEDS[BOSS_COUNT] = {150.0f, 180.0f, 140.0f};
 const float BOSS_RADII[BOSS_COUNT] = {90.0f, 90.0f, 105.0f};
-const float BOSS_FIRE_INTERVALS[BOSS_COUNT] = {0.9f, 1.2f, 1.4f};
+const float BOSS_FIRE_INTERVALS[BOSS_COUNT] = {1.6f, 1.3f, 1.4f};
 
 const int FUEL_PER_BOSS_HIT = 5;
 const float BOSS_ENTER_SPEED = 120.0f;
