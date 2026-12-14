@@ -9,7 +9,7 @@ void initSettings(Settings *settings)
     settings->musicVolume = MAX_VOLUME;
     settings->soundVolume = MAX_VOLUME;
     settings->fullscreen = false;
-    settings->showFps = true;
+    settings->showFps = false;
 }
 
 void changeSetting(Settings *settings, int selected, int direction)

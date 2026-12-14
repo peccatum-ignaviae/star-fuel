@@ -118,5 +118,5 @@ void drawBossHealthBar(Boss *boss)
     DrawRectangle(x, y, barWidth, barHeight, Fade(BLACK, 0.6f));
     DrawRectangle(x, y, fill, barHeight, RED);
     DrawRectangleLines(x, y, barWidth, barHeight, RAYWHITE);
-    DrawText(TextFormat("BOSS %i/%i", boss->kind + 1, BOSS_COUNT), x - 110, y - 2, 20, RED);
+    DrawText(TextFormat("BOSS %i/%i", boss->kind + 1, BOSS_COUNT), x + barWidth + 12, y - 2, 20, RED);
 }

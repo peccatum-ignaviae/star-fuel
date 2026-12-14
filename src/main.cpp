@@ -18,6 +18,7 @@ int main()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
+    HideCursor();
     InitAudioDevice();
 
     Music music = LoadMusicStream("assets/music.ogg");
@@ -327,7 +328,10 @@ int main()
             int labelWidth = MeasureText("FUEL", 20);
             DrawText("FUEL", barX + barWidth / 2 - labelWidth / 2, barY - 28, 20, barColor);
             DrawText(TextFormat("%i", fuel), barX - 10, barY + barHeight + 8, 20, RAYWHITE);
-            DrawText(TextFormat("Best: %i", best), 20, 90, 20, BLUE);
+            int shownBest = best;
+            if (destroyedTotal > shownBest)
+                shownBest = destroyedTotal;
+            DrawText(TextFormat("Best: %i", shownBest), 20, 90, 20, BLUE);
             drawLives(&ship, heartsTexture);
             drawBossHealthBar(&boss);
             if (state == STATE_PAUSED)
