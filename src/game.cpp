@@ -85,13 +85,11 @@ float currentSpawnInterval(int destroyedTotal)
     return interval;
 }
 
-int currentLevel(int destroyedTotal)
+int currentLevel(int bossesDefeated)
 {
-    if (destroyedTotal >= LEVEL_3_KILLS)
+    if (bossesDefeated >= 2)
         return 2;
-    if (destroyedTotal >= LEVEL_2_KILLS)
-        return 1;
-    return 0;
+    return bossesDefeated;
 }
 
 int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count)
@@ -130,4 +128,4 @@ int handleBossHits(Bullet *bullets, int count, Boss *boss)
         }
     }
     return hits;
-}
+}
