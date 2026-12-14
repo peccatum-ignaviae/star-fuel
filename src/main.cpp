@@ -262,7 +262,20 @@ int main()
             drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
             DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
             DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
-            DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
+            int barWidth = 200;
+            int barHeight = 16;
+            int fill = barWidth * fuel / MAX_FUEL;
+
+            Color barColor = GREEN;
+            if (fuel < 50)
+                barColor = YELLOW;
+            if (fuel < 20)
+                barColor = RED;
+
+            DrawRectangle(20, 92, barWidth, barHeight, Fade(BLACK, 0.6f));
+            DrawRectangle(20, 92, fill, barHeight, barColor);
+            DrawRectangleLines(20, 92, barWidth, barHeight, RAYWHITE);
+            DrawText(TextFormat("%i", fuel), 20 + barWidth + 10, 90, 20, RAYWHITE);
             DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
             drawBossHealthBar(&boss);
             if (state == STATE_PAUSED)
