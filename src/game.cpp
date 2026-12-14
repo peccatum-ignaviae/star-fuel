@@ -104,3 +104,24 @@ int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count)
     }
     return hits;
 }
+
+int handleBossHits(Bullet *bullets, int count, Boss *boss)
+{
+    if (!boss->active)
+        return 0;
+
+    int hits = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (!bullets[i].active)
+            continue;
+        if (circlesOverlap(bullets[i].x, bullets[i].y, 4.0f,
+                           boss->x, boss->y, boss->radius))
+        {
+            bullets[i].active = false;
+            boss->hp--;
+            hits++;
+        }
+    }
+    return hits;
+}

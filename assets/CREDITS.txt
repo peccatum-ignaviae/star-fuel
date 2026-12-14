@@ -6,3 +6,9 @@ Sounds: "Sci-fi Sounds" by Kenney (www.kenney.nl)
 https://kenney.nl/assets/sci-fi-sounds
 License: CC0 (public domain)
 Music: "Spaceship Shooter Environment" by Ansimuz, CC0
+
+Boss sprite (boss.png): "Boss ships" by RSL Labs (https://opengameart.org/users/rsl-labs)
+https://opengameart.org/content/boss-ships
+License: CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+Changes: oldCANCER2.png cropped and downscaled to 80x66 pixels.
+boss.png is shared under the same license (CC-BY-SA 3.0).

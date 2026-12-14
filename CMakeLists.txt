@@ -23,6 +23,7 @@ add_executable(StarFuel
     src/explosion.cpp
     src/enemy_bullet.cpp
     src/menu.cpp
+    src/boss.cpp
 )
 target_link_libraries(StarFuel PRIVATE raylib)
 

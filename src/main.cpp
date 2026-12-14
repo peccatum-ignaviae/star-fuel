@@ -8,6 +8,7 @@
 #include "explosion.h"
 #include "enemy_bullet.h"
 #include "menu.h"
+#include "boss.h"
 
 int main()
 {
@@ -38,6 +39,7 @@ int main()
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
     Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
     Texture2D explosionTexture = LoadTexture("assets/explosion.png");
+    Texture2D bossTexture = LoadTexture("assets/boss.png");
 
     RenderTexture2D screen = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -57,6 +59,9 @@ int main()
     Asteroid asteroids[MAX_ASTEROIDS];
     EnemyBullet enemyBullets[MAX_ENEMY_BULLETS];
     float enemyFireTimer = 0.0f;
+    Boss boss;
+    boss.active = false;
+    int nextBossAt = BOSS_TRIGGER_KILLS;
     int fuel;
     int destroyedTotal;
     float spawnTimer;
@@ -99,6 +104,8 @@ int main()
                     resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
                     clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
                     enemyFireTimer = 0.0f;
+                    boss.active = false;
+                    nextBossAt = BOSS_TRIGGER_KILLS;
                     state = STATE_PLAYING;
                     break;
                 case MENU_SETTINGS:
@@ -154,13 +161,17 @@ int main()
             }
             updateBullets(bullets, MAX_BULLETS, DT);
 
+            if (!boss.active && destroyedTotal >= nextBossAt)
+                spawnBoss(&boss);
+
             spawnTimer = spawnTimer + DT;
-            if (spawnTimer >= currentSpawnInterval(destroyedTotal))
+            if (!boss.active && spawnTimer >= currentSpawnInterval(destroyedTotal))
             {
                 spawnTimer = 0.0f;
                 spawnAsteroid(asteroids, MAX_ASTEROIDS);
             }
             updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
+            updateBoss(&boss, enemyBullets, MAX_ENEMY_BULLETS, DT);
 
             enemyFireTimer = enemyFireTimer + DT;
             if (enemyFireTimer >= ENEMY_FIRE_INTERVAL)
@@ -176,6 +187,17 @@ int main()
             if (destroyedNow > 0)
                 PlaySound(explosionSound);
             fuel = fuel + destroyedNow * FUEL_PER_KILL;
+
+            int bossHits = handleBossHits(bullets, MAX_BULLETS, &boss);
+            fuel = fuel + bossHits * FUEL_PER_BOSS_HIT;
+            if (boss.active && boss.hp <= 0)
+            {
+                boss.active = false;
+                spawnExplosion(explosions, MAX_EXPLOSIONS, boss.x, boss.y, boss.radius * 2.5f);
+                PlaySound(explosionSound);
+                fuel = fuel + BOSS_FUEL_REWARD;
+                nextBossAt = destroyedTotal + BOSS_TRIGGER_KILLS;
+            }
             if (fuel > MAX_FUEL)
                 fuel = MAX_FUEL;
 
@@ -185,6 +207,8 @@ int main()
                 fuel = 0;
 
             bool shipHit = shipHitAsteroid(&ship, asteroids, MAX_ASTEROIDS);
+            if (boss.active && circlesOverlap(ship.x, ship.y, ship.halfSize * 0.8f, boss.x, boss.y, boss.radius * 0.7f))
+                shipHit = true;
             bool outOfFuel = fuel < SHOT_COST && countActiveBullets(bullets, MAX_BULLETS) == 0;
             if (shipHit || outOfFuel)
             {
@@ -200,6 +224,8 @@ int main()
                 resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
                 clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
                 enemyFireTimer = 0.0f;
+                boss.active = false;
+                nextBossAt = BOSS_TRIGGER_KILLS;
                 state = STATE_PLAYING;
             }
             if (IsKeyPressed(KEY_ESCAPE))
@@ -229,6 +255,7 @@ int main()
             break;
         default:
             drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
+            drawBoss(&boss, bossTexture);
             drawBullets(bullets, MAX_BULLETS, bulletTexture);
             drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
             drawShip(&ship, shipTexture);
@@ -237,6 +264,7 @@ int main()
             DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
             DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
             DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
+            drawBossHealthBar(&boss);
             if (state == STATE_PAUSED)
                 drawPause();
             if (state == STATE_GAME_OVER)
@@ -274,6 +302,7 @@ int main()
     UnloadTexture(desertTexture);
     UnloadTexture(cloudsTexture);
     UnloadTexture(explosionTexture);
+    UnloadTexture(bossTexture);
     UnloadSound(shootSound);
     UnloadSound(explosionSound);
     UnloadMusicStream(music);

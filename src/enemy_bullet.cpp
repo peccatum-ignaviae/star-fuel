@@ -10,23 +10,30 @@ void clearEnemyBullets(EnemyBullet *bullets, int count)
     }
 }
 
+void fireEnemyBullet(EnemyBullet *bullets, int count, float x, float y, float vx)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (!bullets[i].active)
+        {
+            bullets[i].x = x;
+            bullets[i].y = y;
+            bullets[i].speed = ENEMY_BULLET_SPEED;
+            bullets[i].vx = vx;
+            bullets[i].active = true;
+            return;
+        }
+    }
+}
+
 void enemyFire(EnemyBullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount)
 {
     int shooter = GetRandomValue(0, asteroidCount - 1);
     if (!asteroids[shooter].active)
         return;
 
-    for (int i = 0; i < bulletCount; i++)
-    {
-        if (!bullets[i].active)
-        {
-            bullets[i].x = asteroids[shooter].x;
-            bullets[i].y = asteroids[shooter].y + asteroids[shooter].radius;
-            bullets[i].speed = ENEMY_BULLET_SPEED;
-            bullets[i].active = true;
-            return;
-        }
-    }
+    fireEnemyBullet(bullets, bulletCount, asteroids[shooter].x,
+                    asteroids[shooter].y + asteroids[shooter].radius, 0.0f);
 }
 
 void updateEnemyBullets(EnemyBullet *bullets, int count, float dt)
@@ -35,6 +42,7 @@ void updateEnemyBullets(EnemyBullet *bullets, int count, float dt)
     {
         if (bullets[i].active)
         {
+            bullets[i].x = bullets[i].x + bullets[i].vx * dt;
             bullets[i].y = bullets[i].y + bullets[i].speed * dt;
             if (bullets[i].y > (float)SCREEN_HEIGHT)
             {

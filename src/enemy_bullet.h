@@ -13,10 +13,12 @@ struct EnemyBullet
     float x;
     float y;
     float speed;
+    float vx;
     bool active;
 };
 
 void clearEnemyBullets(EnemyBullet *bullets, int count);
+void fireEnemyBullet(EnemyBullet *bullets, int count, float x, float y, float vx);
 void enemyFire(EnemyBullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount);
 void updateEnemyBullets(EnemyBullet *bullets, int count, float dt);
 void drawEnemyBullets(EnemyBullet *bullets, int count, Texture2D texture);
