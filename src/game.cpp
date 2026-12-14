@@ -56,6 +56,8 @@ void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
     ship->y = (float)SCREEN_HEIGHT - 60.0f;
     ship->speed = 300.0f;
     ship->halfSize = 20.0f;
+    ship->lives = MAX_LIVES;
+    ship->invincibleTimer = 0.0f;
 
     for (int i = 0; i < MAX_BULLETS; i++)
     {
