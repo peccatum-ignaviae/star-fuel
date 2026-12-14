@@ -11,6 +11,7 @@
 
 int main()
 {
+    ChangeDirectory(GetApplicationDirectory());
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);

@@ -3,6 +3,7 @@ project(StarFuel LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 include(FetchContent)
 FetchContent_Declare(
@@ -33,4 +34,8 @@ add_custom_command(TARGET StarFuel POST_BUILD
 
 if (MSVC)
     target_compile_options(StarFuel PRIVATE /utf-8)
+    target_link_options(StarFuel PRIVATE
+        $<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS>
+        $<$<CONFIG:Release>:/ENTRY:mainCRTStartup>
+    )
 endif()
