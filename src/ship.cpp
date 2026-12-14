@@ -24,7 +24,7 @@ void updateShip(Ship *ship, float dt)
 
     float minX = ship->halfSize;
     float maxX = (float)SCREEN_WIDTH - ship->halfSize;
-    float minY = ship->halfSize;
+    float minY = (float)SCREEN_HEIGHT * SHIP_TOP_LIMIT;
     float maxY = (float)SCREEN_HEIGHT - ship->halfSize;
 
     if (ship->x < minX)

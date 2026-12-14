@@ -4,6 +4,7 @@
 
 const int MAX_LIVES = 3;
 const float INVINCIBLE_TIME = 2.0f;
+const float SHIP_TOP_LIMIT = 0.4f;
 
 struct Ship
 {

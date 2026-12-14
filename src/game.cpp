@@ -58,7 +58,7 @@ void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
 {
     ship->x = (float)SCREEN_WIDTH / 2.0f;
     ship->y = (float)SCREEN_HEIGHT - 60.0f;
-    ship->speed = 300.0f;
+    ship->speed = 340.0f;
     ship->halfSize = 20.0f;
     ship->lives = MAX_LIVES;
     ship->invincibleTimer = 0.0f;
@@ -111,7 +111,7 @@ int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count)
 
 int handleBossHits(Bullet *bullets, int count, Boss *boss)
 {
-    if (!boss->active)
+    if (!boss->active || boss->y < BOSS_TARGET_Y)
         return 0;
 
     int hits = 0;

@@ -15,8 +15,8 @@ const int STATE_PAUSED = 4;
 const int STATE_VICTORY = 5;
 
 const int MAX_FUEL = 100;
-const int SHOT_COST = 5;
-const int FUEL_PER_KILL = 8;
+const int SHOT_COST = 4;
+const int FUEL_PER_KILL = 12;
 
 bool circlesOverlap(float x1, float y1, float r1, float x2, float y2, float r2);
 int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount,

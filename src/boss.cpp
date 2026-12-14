@@ -11,6 +11,7 @@ void spawnBoss(Boss *boss, int kind)
     boss->radius = BOSS_RADII[kind];
     boss->hp = BOSS_HP[kind];
     boss->fireTimer = 0.0f;
+    boss->volley = 0;
     boss->active = true;
 }
 
@@ -20,7 +21,7 @@ static void fireFan(Boss *boss, EnemyBullet *bullets, int bulletCount, float gun
     for (int i = 0; i < count; i++)
     {
         float vx = firstVx + BOSS_BULLET_SIDE_SPEED * (float)i;
-        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx);
+        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx, ENEMY_BULLET_SPEED);
     }
 }
 
@@ -32,9 +33,9 @@ static void fireAimed(Boss *boss, EnemyBullet *bullets, int bulletCount, float g
         flightTime = 0.1f;
     float vx = (targetX - boss->x) / flightTime;
 
-    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx - BOSS_AIM_SPREAD);
-    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx);
-    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx + BOSS_AIM_SPREAD);
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx - BOSS_AIM_SPREAD, ENEMY_BULLET_SPEED);
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx, ENEMY_BULLET_SPEED);
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx + BOSS_AIM_SPREAD, ENEMY_BULLET_SPEED);
 }
 
 void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount,
@@ -63,12 +64,13 @@ void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount,
 
     float interval = BOSS_FIRE_INTERVALS[boss->kind];
     if (boss->kind == BOSS_COUNT - 1 && boss->hp < BOSS_HP[boss->kind] / 2)
-        interval = interval / 2.0f;
+        interval = interval / 1.4f;
 
     boss->fireTimer = boss->fireTimer + dt;
     if (boss->fireTimer < interval)
         return;
     boss->fireTimer = 0.0f;
+    boss->volley++;
 
     float gunY = boss->y + boss->radius * 0.6f;
     switch (boss->kind)
@@ -80,7 +82,10 @@ void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount,
         fireAimed(boss, bullets, bulletCount, gunY, targetX, targetY);
         break;
     default:
-        fireFan(boss, bullets, bulletCount, gunY, 5);
+        if (boss->volley % 2 == 0)
+            fireAimed(boss, bullets, bulletCount, gunY, targetX, targetY);
+        else
+            fireFan(boss, bullets, bulletCount, gunY, 5);
         break;
     }
 }
