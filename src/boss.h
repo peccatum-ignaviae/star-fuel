@@ -6,7 +6,7 @@
 const int BOSS_TRIGGER_KILLS = 20;
 const int BOSS_MAX_HP = 40;
 const int BOSS_FUEL_REWARD = 50;
-const int FUEL_PER_BOSS_HIT = 3;
+const int FUEL_PER_BOSS_HIT = 5;
 const float BOSS_SPEED = 180.0f;
 const float BOSS_ENTER_SPEED = 60.0f;
 const float BOSS_TARGET_Y = 120.0f;
