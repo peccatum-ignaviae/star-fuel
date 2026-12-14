@@ -21,6 +21,7 @@ add_executable(StarFuel
     src/background.cpp
     src/explosion.cpp
     src/enemy_bullet.cpp
+    src/menu.cpp
 )
 target_link_libraries(StarFuel PRIVATE raylib)
 

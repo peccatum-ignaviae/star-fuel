@@ -7,22 +7,28 @@
 #include "background.h"
 #include "explosion.h"
 #include "enemy_bullet.h"
+#include "menu.h"
 
 int main()
 {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Star Fuel");
     SetTargetFPS(60);
+    SetExitKey(KEY_NULL);
     InitAudioDevice();
 
     Music music = LoadMusicStream("assets/music.ogg");
-    SetMusicVolume(music, 0.5f);
     PlayMusicStream(music);
 
     Sound shootSound = LoadSound("assets/shoot.ogg");
     Sound explosionSound = LoadSound("assets/explosion.ogg");
     SetMasterVolume(0.5f);
-    SetSoundVolume(shootSound, 0.15f);
-    SetSoundVolume(explosionSound, 0.5f);
+
+    Settings settings;
+    initSettings(&settings);
+    applyVolumes(&settings, music, shootSound, explosionSound);
+    ToggleBorderlessWindowed();
+    settings.fullscreen = true;
 
     Texture2D shipTexture = LoadTexture("assets/ship.png");
     Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
@@ -31,6 +37,8 @@ int main()
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
     Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
     Texture2D explosionTexture = LoadTexture("assets/explosion.png");
+
+    RenderTexture2D screen = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
 
     Explosion explosions[MAX_EXPLOSIONS];
     clearExplosions(explosions, MAX_EXPLOSIONS);
@@ -54,10 +62,13 @@ int main()
     resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
     clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
 
-    int state = STATE_PLAYING;
+    int state = STATE_MENU;
     int best = 0;
+    int menuSelected = 0;
+    int settingsSelected = 0;
+    bool quit = false;
 
-    while (!WindowShouldClose())
+    while (!WindowShouldClose() && !quit)
     {
         UpdateMusicStream(music);
         backgroundScroll = backgroundScroll + BACKGROUND_SPEED * DT;
@@ -77,8 +88,62 @@ int main()
 
         switch (state)
         {
+        case STATE_MENU:
+            moveSelection(&menuSelected, MAIN_MENU_COUNT);
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                switch (menuSelected)
+                {
+                case MENU_PLAY:
+                    resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+                    clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
+                    enemyFireTimer = 0.0f;
+                    state = STATE_PLAYING;
+                    break;
+                case MENU_SETTINGS:
+                    settingsSelected = 0;
+                    state = STATE_SETTINGS;
+                    break;
+                case MENU_EXIT:
+                    quit = true;
+                    break;
+                }
+            }
+            break;
+        case STATE_SETTINGS:
+            moveSelection(&settingsSelected, SETTINGS_COUNT);
+            if (IsKeyPressed(KEY_RIGHT))
+                changeSetting(&settings, settingsSelected, 1);
+            if (IsKeyPressed(KEY_LEFT))
+                changeSetting(&settings, settingsSelected, -1);
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                if (settingsSelected == SETTING_BACK)
+                    state = STATE_MENU;
+                else
+                    changeSetting(&settings, settingsSelected, 1);
+            }
+            if (IsKeyPressed(KEY_ESCAPE))
+                state = STATE_MENU;
+            applyVolumes(&settings, music, shootSound, explosionSound);
+            break;
+        case STATE_PAUSED:
+            if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P))
+                state = STATE_PLAYING;
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                if (destroyedTotal > best)
+                    best = destroyedTotal;
+                state = STATE_MENU;
+            }
+            break;
         case STATE_PLAYING:
         {
+            if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P))
+            {
+                state = STATE_PAUSED;
+                break;
+            }
             updateShip(&ship, DT);
             if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
             {
@@ -136,10 +201,12 @@ int main()
                 enemyFireTimer = 0.0f;
                 state = STATE_PLAYING;
             }
+            if (IsKeyPressed(KEY_ESCAPE))
+                state = STATE_MENU;
             break;
         }
 
-        BeginDrawing();
+        BeginTextureMode(screen);
         ClearBackground(BLACK);
         float newAlpha = 1.0f;
         if (fadeTimer > 0.0f)
@@ -150,24 +217,55 @@ int main()
         drawLevelBackground(level, riverTexture, desertTexture, stars, MAX_STARS, backgroundScroll, newAlpha);
         if (level < 2)
             drawCloudLayer(cloudsTexture, cloudScroll);
-        drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
-        drawBullets(bullets, MAX_BULLETS, bulletTexture);
-        drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
-        drawShip(&ship, shipTexture);
-        drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
-        DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
-        DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
-        DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
-        DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
-        if (state == STATE_GAME_OVER)
+
+        switch (state)
         {
-            DrawText("GAME OVER", SCREEN_WIDTH / 2 - 150, SCREEN_HEIGHT / 2 - 40, 50, RED);
-            DrawText("Press ENTER to restart", SCREEN_WIDTH / 2 - 130, SCREEN_HEIGHT / 2 + 20, 20, RAYWHITE);
+        case STATE_MENU:
+            drawMainMenu(menuSelected);
+            break;
+        case STATE_SETTINGS:
+            drawSettings(&settings, settingsSelected);
+            break;
+        default:
+            drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
+            drawBullets(bullets, MAX_BULLETS, bulletTexture);
+            drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
+            drawShip(&ship, shipTexture);
+            drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
+            DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
+            DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
+            DrawText(TextFormat("Fuel: %i", fuel), 20, 90, 20, YELLOW);
+            DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
+            if (state == STATE_PAUSED)
+                drawPause();
+            if (state == STATE_GAME_OVER)
+            {
+                drawCenteredText("GAME OVER", SCREEN_HEIGHT / 2 - 40, 50, RED);
+                drawCenteredText("ENTER - restart   ESC - main menu", SCREEN_HEIGHT / 2 + 20, 20, RAYWHITE);
+            }
+            break;
         }
-        DrawFPS(SCREEN_WIDTH - 90, 10);
+        if (settings.showFps)
+            DrawFPS(SCREEN_WIDTH - 90, 10);
+        EndTextureMode();
+
+        float scaleX = (float)GetScreenWidth() / (float)SCREEN_WIDTH;
+        float scaleY = (float)GetScreenHeight() / (float)SCREEN_HEIGHT;
+        float scale = scaleX;
+        if (scaleY < scale)
+            scale = scaleY;
+        float width = (float)SCREEN_WIDTH * scale;
+        float height = (float)SCREEN_HEIGHT * scale;
+        Rectangle source = {0.0f, 0.0f, (float)SCREEN_WIDTH, -(float)SCREEN_HEIGHT};
+        Rectangle dest = {((float)GetScreenWidth() - width) / 2.0f, ((float)GetScreenHeight() - height) / 2.0f, width, height};
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+        DrawTexturePro(screen.texture, source, dest, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
         EndDrawing();
     }
 
+    UnloadRenderTexture(screen);
     UnloadTexture(shipTexture);
     UnloadTexture(bulletTexture);
     UnloadTexture(enemyTexture);
