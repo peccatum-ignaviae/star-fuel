@@ -4,6 +4,7 @@
 #include "bullet.h"
 #include "asteroid.h"
 #include "explosion.h"
+#include "enemy_bullet.h"
 
 const int STATE_PLAYING = 0;
 const int STATE_GAME_OVER = 1;
@@ -11,6 +12,7 @@ const int STATE_GAME_OVER = 1;
 const int MAX_FUEL = 100;
 const int SHOT_COST = 5;
 const int FUEL_PER_KILL = 8;
+const int ENEMY_HIT_FUEL = 20;
 
 const int LEVEL_2_KILLS = 15;
 const int LEVEL_3_KILLS = 30;
@@ -23,3 +25,4 @@ void resetGame(Ship *ship, Bullet *bullets, Asteroid *asteroids,
                int *fuel, int *destroyedTotal, float *spawnTimer);
 float currentSpawnInterval(int destroyedTotal);
 int currentLevel(int destroyedTotal);
+int handleEnemyBulletHits(Ship *ship, EnemyBullet *bullets, int count);
