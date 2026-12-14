@@ -25,9 +25,13 @@ int handleBulletHits(Bullet *bullets, int bulletCount, Asteroid *asteroids, int 
                                asteroids[a].x, asteroids[a].y, asteroids[a].radius))
             {
                 bullets[b].active = false;
-                asteroids[a].active = false;
-                spawnExplosion(explosions, explosionCount, asteroids[a].x, asteroids[a].y, asteroids[a].radius * 2.0f);
-                destroyed++;
+                asteroids[a].hp--;
+                if (asteroids[a].hp <= 0)
+                {
+                    asteroids[a].active = false;
+                    spawnExplosion(explosions, explosionCount, asteroids[a].x, asteroids[a].y, asteroids[a].radius * 2.0f);
+                    destroyed++;
+                }
                 break;
             }
         }

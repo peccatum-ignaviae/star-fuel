@@ -35,6 +35,8 @@ int main()
 
     Texture2D shipTexture = LoadTexture("assets/ship.png");
     Texture2D bulletTexture = LoadTexture("assets/laser-bolts.png");
+    Texture2D enemySmallTexture = LoadTexture("assets/enemy-small.png");
+    Texture2D enemyMediumTexture = LoadTexture("assets/enemy-medium.png");
     Texture2D enemyTexture = LoadTexture("assets/enemy-big.png");
     Texture2D riverTexture = LoadTexture("assets/river-background.png");
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
@@ -268,7 +270,7 @@ int main()
             drawSettings(&settings, settingsSelected);
             break;
         default:
-            drawAsteroids(asteroids, MAX_ASTEROIDS, enemyTexture);
+            drawAsteroids(asteroids, MAX_ASTEROIDS, enemySmallTexture, enemyMediumTexture, enemyTexture);
             drawBoss(&boss, bossTexture);
             drawBullets(bullets, MAX_BULLETS, bulletTexture);
             drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
@@ -329,6 +331,8 @@ int main()
     UnloadRenderTexture(screen);
     UnloadTexture(shipTexture);
     UnloadTexture(bulletTexture);
+    UnloadTexture(enemySmallTexture);
+    UnloadTexture(enemyMediumTexture);
     UnloadTexture(enemyTexture);
     UnloadTexture(riverTexture);
     UnloadTexture(desertTexture);
