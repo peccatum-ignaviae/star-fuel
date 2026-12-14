@@ -9,6 +9,7 @@
 #include "enemy_bullet.h"
 #include "menu.h"
 #include "boss.h"
+#include "save.h"
 
 int main()
 {
@@ -70,7 +71,7 @@ int main()
     clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
 
     int state = STATE_MENU;
-    int best = 0;
+    int best = loadBestScore();
     int menuSelected = 0;
     int settingsSelected = 0;
     bool quit = false;
@@ -142,7 +143,10 @@ int main()
             if (IsKeyPressed(KEY_ENTER))
             {
                 if (destroyedTotal > best)
+                {
                     best = destroyedTotal;
+                    saveBestScore(best);
+                }
                 state = STATE_MENU;
             }
             break;
@@ -221,7 +225,10 @@ int main()
             {
                 state = STATE_GAME_OVER;
                 if (destroyedTotal > best)
+                {
                     best = destroyedTotal;
+                    saveBestScore(best);
+                }
             }
             break;
         }
