@@ -2,18 +2,43 @@
 #include "config.h"
 #include "raylib.h"
 
-void spawnBoss(Boss *boss)
+void spawnBoss(Boss *boss, int kind)
 {
+    boss->kind = kind;
     boss->x = (float)SCREEN_WIDTH / 2.0f;
-    boss->y = -BOSS_RADIUS;
-    boss->speed = BOSS_SPEED;
-    boss->radius = BOSS_RADIUS;
-    boss->hp = BOSS_MAX_HP;
+    boss->y = -BOSS_RADII[kind];
+    boss->speed = BOSS_SPEEDS[kind];
+    boss->radius = BOSS_RADII[kind];
+    boss->hp = BOSS_HP[kind];
     boss->fireTimer = 0.0f;
     boss->active = true;
 }
 
-void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount, float dt)
+static void fireFan(Boss *boss, EnemyBullet *bullets, int bulletCount, float gunY, int count)
+{
+    float firstVx = -BOSS_BULLET_SIDE_SPEED * (float)(count / 2);
+    for (int i = 0; i < count; i++)
+    {
+        float vx = firstVx + BOSS_BULLET_SIDE_SPEED * (float)i;
+        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx);
+    }
+}
+
+static void fireAimed(Boss *boss, EnemyBullet *bullets, int bulletCount, float gunY,
+                      float targetX, float targetY)
+{
+    float flightTime = (targetY - gunY) / ENEMY_BULLET_SPEED;
+    if (flightTime < 0.1f)
+        flightTime = 0.1f;
+    float vx = (targetX - boss->x) / flightTime;
+
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx - BOSS_AIM_SPREAD);
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx);
+    fireEnemyBullet(bullets, bulletCount, boss->x, gunY, vx + BOSS_AIM_SPREAD);
+}
+
+void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount,
+                float targetX, float targetY, float dt)
 {
     if (!boss->active)
         return;
@@ -36,22 +61,36 @@ void updateBoss(Boss *boss, EnemyBullet *bullets, int bulletCount, float dt)
         boss->speed = -boss->speed;
     }
 
+    float interval = BOSS_FIRE_INTERVALS[boss->kind];
+    if (boss->kind == BOSS_COUNT - 1 && boss->hp < BOSS_HP[boss->kind] / 2)
+        interval = interval / 2.0f;
+
     boss->fireTimer = boss->fireTimer + dt;
-    if (boss->fireTimer >= BOSS_FIRE_INTERVAL)
+    if (boss->fireTimer < interval)
+        return;
+    boss->fireTimer = 0.0f;
+
+    float gunY = boss->y + boss->radius * 0.6f;
+    switch (boss->kind)
     {
-        boss->fireTimer = 0.0f;
-        float gunY = boss->y + boss->radius * 0.6f;
-        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, -BOSS_BULLET_SIDE_SPEED);
-        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, 0.0f);
-        fireEnemyBullet(bullets, bulletCount, boss->x, gunY, BOSS_BULLET_SIDE_SPEED);
+    case 0:
+        fireFan(boss, bullets, bulletCount, gunY, 3);
+        break;
+    case 1:
+        fireAimed(boss, bullets, bulletCount, gunY, targetX, targetY);
+        break;
+    default:
+        fireFan(boss, bullets, bulletCount, gunY, 5);
+        break;
     }
 }
 
-void drawBoss(Boss *boss, Texture2D texture)
+void drawBoss(Boss *boss, Texture2D *textures)
 {
     if (!boss->active)
         return;
 
+    Texture2D texture = textures[boss->kind];
     Rectangle source = {0.0f, 0.0f, (float)texture.width, (float)texture.height};
     float width = (float)texture.width * SPRITE_SCALE;
     float height = (float)texture.height * SPRITE_SCALE;
@@ -69,10 +108,10 @@ void drawBossHealthBar(Boss *boss)
     int barHeight = 14;
     int x = SCREEN_WIDTH / 2 - barWidth / 2;
     int y = 20;
-    int fill = barWidth * boss->hp / BOSS_MAX_HP;
+    int fill = barWidth * boss->hp / BOSS_HP[boss->kind];
 
     DrawRectangle(x, y, barWidth, barHeight, Fade(BLACK, 0.6f));
     DrawRectangle(x, y, fill, barHeight, RED);
     DrawRectangleLines(x, y, barWidth, barHeight, RAYWHITE);
-    DrawText("BOSS", x - 60, y - 2, 20, RED);
+    DrawText(TextFormat("BOSS %i/%i", boss->kind + 1, BOSS_COUNT), x - 110, y - 2, 20, RED);
 }

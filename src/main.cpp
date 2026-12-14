@@ -42,7 +42,10 @@ int main()
     Texture2D desertTexture = LoadTexture("assets/desert-background.png");
     Texture2D cloudsTexture = LoadTexture("assets/clouds.png");
     Texture2D explosionTexture = LoadTexture("assets/explosion.png");
-    Texture2D bossTexture = LoadTexture("assets/boss.png");
+    Texture2D bossTextures[BOSS_COUNT];
+    bossTextures[0] = LoadTexture("assets/boss.png");
+    bossTextures[1] = LoadTexture("assets/boss2.png");
+    bossTextures[2] = LoadTexture("assets/boss3.png");
     Texture2D heartsTexture = LoadTexture("assets/hearts.png");
 
     RenderTexture2D screen = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -65,7 +68,7 @@ int main()
     float enemyFireTimer = 0.0f;
     Boss boss;
     boss.active = false;
-    int nextBossAt = BOSS_TRIGGER_KILLS;
+    int bossIndex = 0;
     int fuel;
     int destroyedTotal;
     float spawnTimer;
@@ -86,7 +89,7 @@ int main()
         updateStars(stars, MAX_STARS, DT);
         updateExplosions(explosions, MAX_EXPLOSIONS, DT);
 
-        int level = currentLevel(destroyedTotal);
+        int level = currentLevel(bossIndex);
         if (level != previousLevel)
         {
             oldLevel = previousLevel;
@@ -109,7 +112,7 @@ int main()
                     clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
                     enemyFireTimer = 0.0f;
                     boss.active = false;
-                    nextBossAt = BOSS_TRIGGER_KILLS;
+                    bossIndex = 0;
                     state = STATE_PLAYING;
                     break;
                 case MENU_SETTINGS:
@@ -168,8 +171,8 @@ int main()
             }
             updateBullets(bullets, MAX_BULLETS, DT);
 
-            if (!boss.active && destroyedTotal >= nextBossAt)
-                spawnBoss(&boss);
+            if (!boss.active && bossIndex < BOSS_COUNT && destroyedTotal >= BOSS_KILLS[bossIndex])
+                spawnBoss(&boss, bossIndex);
 
             spawnTimer = spawnTimer + DT;
             if (!boss.active && spawnTimer >= currentSpawnInterval(destroyedTotal))
@@ -178,7 +181,7 @@ int main()
                 spawnAsteroid(asteroids, MAX_ASTEROIDS);
             }
             updateAsteroids(asteroids, MAX_ASTEROIDS, DT);
-            updateBoss(&boss, enemyBullets, MAX_ENEMY_BULLETS, DT);
+            updateBoss(&boss, enemyBullets, MAX_ENEMY_BULLETS, ship.x, ship.y, DT);
 
             enemyFireTimer = enemyFireTimer + DT;
             if (enemyFireTimer >= ENEMY_FIRE_INTERVAL)
@@ -203,7 +206,19 @@ int main()
                 spawnExplosion(explosions, MAX_EXPLOSIONS, boss.x, boss.y, boss.radius * 2.5f);
                 PlaySound(explosionSound);
                 fuel = fuel + BOSS_FUEL_REWARD;
-                nextBossAt = destroyedTotal + BOSS_TRIGGER_KILLS;
+                ship.lives = MAX_LIVES;
+                bossIndex++;
+                if (bossIndex == BOSS_COUNT)
+                {
+                    clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
+                    if (destroyedTotal > best)
+                    {
+                        best = destroyedTotal;
+                        saveBestScore(best);
+                    }
+                    state = STATE_VICTORY;
+                    break;
+                }
             }
             if (fuel > MAX_FUEL)
                 fuel = MAX_FUEL;
@@ -241,7 +256,20 @@ int main()
                 clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
                 enemyFireTimer = 0.0f;
                 boss.active = false;
-                nextBossAt = BOSS_TRIGGER_KILLS;
+                bossIndex = 0;
+                state = STATE_PLAYING;
+            }
+            if (IsKeyPressed(KEY_ESCAPE))
+                state = STATE_MENU;
+            break;
+        case STATE_VICTORY:
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                resetGame(&ship, bullets, asteroids, &fuel, &destroyedTotal, &spawnTimer);
+                clearEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS);
+                enemyFireTimer = 0.0f;
+                boss.active = false;
+                bossIndex = 0;
                 state = STATE_PLAYING;
             }
             if (IsKeyPressed(KEY_ESCAPE))
@@ -271,7 +299,7 @@ int main()
             break;
         default:
             drawAsteroids(asteroids, MAX_ASTEROIDS, enemySmallTexture, enemyMediumTexture, enemyTexture);
-            drawBoss(&boss, bossTexture);
+            drawBoss(&boss, bossTextures);
             drawBullets(bullets, MAX_BULLETS, bulletTexture);
             drawEnemyBullets(enemyBullets, MAX_ENEMY_BULLETS, bulletTexture);
             drawShip(&ship, shipTexture);
@@ -306,6 +334,12 @@ int main()
                 drawCenteredText("GAME OVER", SCREEN_HEIGHT / 2 - 40, 50, RED);
                 drawCenteredText("ENTER - restart   ESC - main menu", SCREEN_HEIGHT / 2 + 20, 20, RAYWHITE);
             }
+            if (state == STATE_VICTORY)
+            {
+                drawCenteredText("VICTORY!", SCREEN_HEIGHT / 2 - 70, 60, GOLD);
+                drawCenteredText(TextFormat("Score: %i", destroyedTotal), SCREEN_HEIGHT / 2, 30, RAYWHITE);
+                drawCenteredText("ENTER - play again   ESC - main menu", SCREEN_HEIGHT / 2 + 50, 20, RAYWHITE);
+            }
             break;
         }
         if (settings.showFps)
@@ -338,7 +372,8 @@ int main()
     UnloadTexture(desertTexture);
     UnloadTexture(cloudsTexture);
     UnloadTexture(explosionTexture);
-    UnloadTexture(bossTexture);
+    for (int i = 0; i < BOSS_COUNT; i++)
+        UnloadTexture(bossTextures[i]);
     UnloadTexture(heartsTexture);
     UnloadSound(shootSound);
     UnloadSound(explosionSound);

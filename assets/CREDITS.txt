@@ -12,3 +12,8 @@ https://opengameart.org/content/boss-ships
 License: CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 Changes: oldCANCER2.png cropped and downscaled to 80x66 pixels.
 boss.png is shared under the same license (CC-BY-SA 3.0).
+
+Boss sprites boss2.png and boss3.png: same "Boss ships" pack by RSL Labs, CC-BY-SA 3.0.
+Changes: oldLEO2.png cropped and downscaled to 80x64 (boss2.png),
+oldVIRGO2.png cropped and downscaled to 110x53 (boss3.png).
+Both are shared under the same license (CC-BY-SA 3.0).
