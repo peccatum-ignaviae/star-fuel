@@ -4,6 +4,7 @@
 #include "ship.h"
 
 const int MAX_BULLETS = 32;
+const float FIRE_COOLDOWN = 0.15f;
 
 struct Bullet
 {

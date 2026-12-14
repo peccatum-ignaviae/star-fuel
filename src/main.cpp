@@ -66,6 +66,7 @@ int main()
     Asteroid asteroids[MAX_ASTEROIDS];
     EnemyBullet enemyBullets[MAX_ENEMY_BULLETS];
     float enemyFireTimer = 0.0f;
+    float fireCooldown = 0.0f;
     Boss boss;
     boss.active = false;
     int bossIndex = 0;
@@ -163,8 +164,10 @@ int main()
                 break;
             }
             updateShip(&ship, DT);
-            if (IsKeyPressed(KEY_SPACE) && fuel >= SHOT_COST)
+            fireCooldown = fireCooldown - DT;
+            if (IsKeyDown(KEY_SPACE) && fireCooldown <= 0.0f && fuel >= SHOT_COST)
             {
+                fireCooldown = FIRE_COOLDOWN;
                 fireBullet(bullets, MAX_BULLETS, &ship);
                 PlaySound(shootSound);
                 fuel = fuel - SHOT_COST;
@@ -205,7 +208,7 @@ int main()
                 boss.active = false;
                 spawnExplosion(explosions, MAX_EXPLOSIONS, boss.x, boss.y, boss.radius * 2.5f);
                 PlaySound(explosionSound);
-                fuel = fuel + BOSS_FUEL_REWARD;
+                fuel = MAX_FUEL;
                 ship.lives = MAX_LIVES;
                 bossIndex++;
                 if (bossIndex == BOSS_COUNT)
