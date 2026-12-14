@@ -262,9 +262,11 @@ int main()
             drawExplosions(explosions, MAX_EXPLOSIONS, explosionTexture);
             DrawText("Star Fuel", 20, 20, 30, RAYWHITE);
             DrawText(TextFormat("Destroyed: %i", destroyedTotal), 20, 60, 20, RAYWHITE);
-            int barWidth = 200;
-            int barHeight = 16;
-            int fill = barWidth * fuel / MAX_FUEL;
+            int barWidth = 16;
+            int barHeight = 200;
+            int barX = SCREEN_WIDTH - barWidth - 20;
+            int barY = SCREEN_HEIGHT / 2 - barHeight / 2;
+            int fill = barHeight * fuel / MAX_FUEL;
 
             Color barColor = GREEN;
             if (fuel < 50)
@@ -272,11 +274,13 @@ int main()
             if (fuel < 20)
                 barColor = RED;
 
-            DrawRectangle(20, 92, barWidth, barHeight, Fade(BLACK, 0.6f));
-            DrawRectangle(20, 92, fill, barHeight, barColor);
-            DrawRectangleLines(20, 92, barWidth, barHeight, RAYWHITE);
-            DrawText(TextFormat("%i", fuel), 20 + barWidth + 10, 90, 20, RAYWHITE);
-            DrawText(TextFormat("Best: %i", best), 20, 120, 20, BLUE);
+            DrawRectangle(barX, barY, barWidth, barHeight, Fade(BLACK, 0.6f));
+            DrawRectangle(barX, barY + barHeight - fill, barWidth, fill, barColor);
+            DrawRectangleLines(barX, barY, barWidth, barHeight, RAYWHITE);
+            int labelWidth = MeasureText("FUEL", 20);
+            DrawText("FUEL", barX + barWidth / 2 - labelWidth / 2, barY - 28, 20, barColor);
+            DrawText(TextFormat("%i", fuel), barX - 10, barY + barHeight + 8, 20, RAYWHITE);
+            DrawText(TextFormat("Best: %i", best), 20, 90, 20, BLUE);
             drawBossHealthBar(&boss);
             if (state == STATE_PAUSED)
                 drawPause();
