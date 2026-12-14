@@ -4,7 +4,7 @@
 #include "asteroid.h"
 
 const int MAX_ENEMY_BULLETS = 32;
-const float ENEMY_FIRE_INTERVAL = 0.9f;
+const float ENEMY_FIRE_INTERVAL = 1.2f;
 const float ENEMY_BULLET_SPEED = 300.0f;
 const float ENEMY_BULLET_EXTRA_SPEED = 150.0f;
 const float ENEMY_BULLET_RADIUS = 6.0f;

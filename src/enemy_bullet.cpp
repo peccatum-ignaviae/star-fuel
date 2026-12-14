@@ -28,9 +28,29 @@ void fireEnemyBullet(EnemyBullet *bullets, int count, float x, float y, float vx
 
 void enemyFire(EnemyBullet *bullets, int bulletCount, Asteroid *asteroids, int asteroidCount)
 {
-    int shooter = GetRandomValue(0, asteroidCount - 1);
-    if (!asteroids[shooter].active || asteroids[shooter].y < 0.0f)
+    int ready = 0;
+    for (int i = 0; i < asteroidCount; i++)
+    {
+        if (asteroids[i].active && asteroids[i].y > 0.0f)
+            ready++;
+    }
+    if (ready == 0)
         return;
+
+    int pick = GetRandomValue(0, ready - 1);
+    int shooter = -1;
+    for (int i = 0; i < asteroidCount; i++)
+    {
+        if (asteroids[i].active && asteroids[i].y > 0.0f)
+        {
+            if (pick == 0)
+            {
+                shooter = i;
+                break;
+            }
+            pick--;
+        }
+    }
 
     fireEnemyBullet(bullets, bulletCount, asteroids[shooter].x,
                     asteroids[shooter].y + asteroids[shooter].radius, 0.0f,
